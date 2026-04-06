@@ -1,0 +1,32 @@
+from setuptools import setup, find_packages
+
+setup(
+    name="ai-visual-commerce-studio",
+    version="2.0.0",
+    description="Multi-Modal Product Asset Generator with Quality Scoring",
+    author="NIAT Masterclass",
+    packages=find_packages(),
+    python_requires=">=3.10",
+    install_requires=[
+        "fastapi>=0.115.0",
+        "uvicorn>=0.30.0",
+        "python-multipart>=0.0.7",
+        "pydantic>=2.7.0",
+        "gradio>=4.0.0",
+        "requests>=2.32.0",
+        "transformers>=4.40.0",
+        "accelerate>=0.30.0",
+        "sentencepiece>=0.2.0",
+        "huggingface_hub>=0.20.0",
+        "torch>=2.0.0",
+        "diffusers>=0.27.0",
+        "xformers>=0.0.22",
+        "Pillow>=10.0.0",
+        "numpy>=1.24.0",
+        "torchvision>=0.15.0",
+        "opencv-python>=4.9.0",
+        "rembg>=2.0.0",
+        "pandas>=2.0.0",
+        "tqdm>=4.65.0",
+    ],
+)

@@ -1,0 +1,68 @@
+# =============================================
+# AI Visual Commerce Studio — .gitignore
+# =============================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.env
+.env.*
+*.env
+.venv
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.code-workspace
+
+# Models (heavy — download at runtime)
+models/
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+*.ckpt
+*.pt
+*.pth
+
+# Generated output
+output/
+*.zip
+batch_results_*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Testing / linting caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Gradio cache
+.gradio/
+flagged/
+
+# Miscellaneous
+backups/
+temp/
+*.log
