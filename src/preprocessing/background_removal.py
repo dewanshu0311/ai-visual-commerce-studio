@@ -6,6 +6,7 @@ Supports compositing onto solid/gradient backgrounds.
 """
 
 import logging
+
 from PIL import Image, ImageDraw
 
 logger = logging.getLogger(__name__)
@@ -43,7 +44,7 @@ def composite_on_solid(product: Image.Image, bg_color=(255, 255, 255)) -> Image.
     if product.mode != "RGBA":
         product = product.convert("RGBA")
 
-    background = Image.new("RGBA", product.size, bg_color + (255,))
+    background = Image.new("RGBA", product.size, (*bg_color, 255))
     background.paste(product, (0, 0), product)
     return background.convert("RGB")
 

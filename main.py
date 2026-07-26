@@ -14,26 +14,25 @@ Run with:
   python -m uvicorn main:app --host 0.0.0.0 --port 8047
 """
 
-import io
-import os
-import json
 import base64
-import zipfile
+import io
+import json
 import logging
-import time
+import os
 import threading
+import time
+import zipfile
 from collections import defaultdict, deque
 from contextlib import contextmanager
-from typing import Optional
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request, Header, Depends
-from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image, UnidentifiedImageError
 import pandas as pd
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
+from PIL import Image, UnidentifiedImageError
 
 # ── Lightweight imports only (no model loading at import time) ──
-from src.image_gen.styles import get_all_style_names, get_all_category_names, get_style_preset
+from src.image_gen.styles import get_all_category_names, get_all_style_names, get_style_preset
 from src.utils.vram import cleanup_vram
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
@@ -173,8 +172,8 @@ def _enforce_rate_limit(request: Request, bucket: str = "heavy") -> None:
 
 
 def _validate_api_key(
-    x_api_key: Optional[str] = Header(default=None, alias="X-API-Key"),
-    authorization: Optional[str] = Header(default=None),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+    authorization: str | None = Header(default=None),
 ) -> None:
     """Protect heavy endpoints with optional API key auth when configured."""
     if not API_KEY:
@@ -194,8 +193,8 @@ def _validate_api_key(
 
 def _protect_heavy_endpoint(
     request: Request,
-    x_api_key: Optional[str] = Header(default=None, alias="X-API-Key"),
-    authorization: Optional[str] = Header(default=None),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+    authorization: str | None = Header(default=None),
 ) -> None:
     """Apply auth + rate limiting to expensive endpoints."""
     _validate_api_key(x_api_key, authorization)
@@ -225,15 +224,15 @@ def _lazy_import_heavy_modules():
     Import heavy model-dependent modules lazily, only when an endpoint
     actually needs them. This keeps /health and /styles fast.
     """
+    from src.image_gen.generate import edit_image, generate_image
     from src.llm.prompt_engineering import (
-        engineer_generation_prompt,
         engineer_editing_prompt,
         engineer_enhancement_prompt,
+        engineer_generation_prompt,
     )
-    from src.image_gen.generate import generate_image, edit_image
     from src.preprocessing.background_removal import process_background
-    from src.quality.orchestrator import evaluate_image, compute_batch_summary, evaluate_with_retry
     from src.quality.clip_scoring import unload_clip
+    from src.quality.orchestrator import compute_batch_summary, evaluate_image, evaluate_with_retry
 
     return {
         "engineer_generation_prompt": engineer_generation_prompt,
@@ -311,10 +310,13 @@ async def generate(
     Text-to-Product: Engineer prompt → generate image → quality score.
     """
     try:
-        m = _get_modules()
+        # Validate before touching the model stack: a bad request should fail fast
+        # instead of paying the multi-second lazy import of SD / Qwen / CLIP.
         prompt = _clean_text(prompt, "prompt")
         style = _clean_text(style, "style", max_chars=100, allow_empty=False)
         category = _clean_text(category, "category", max_chars=100, allow_empty=False)
+
+        m = _get_modules()
 
         # 1. Engineer prompt with style context
         engineered = m["engineer_generation_prompt"](prompt, style=style, category=category)
@@ -340,7 +342,7 @@ async def generate(
         raise
     except Exception as e:
         logger.error(f"[/generate] Error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=_internal_error_detail(e))
+        raise HTTPException(status_code=500, detail=_internal_error_detail(e)) from e
 
 
 @app.post("/enhance")
@@ -356,9 +358,13 @@ async def enhance(
     Photo Enhancement: BG removal → optional img2img → quality score.
     """
     try:
-        m = _get_modules()
+        # Validate everything before the lazy model import (see /generate).
         instruction = _clean_text(instruction, "instruction", allow_empty=True)
         bg_type = _clean_text(bg_type, "bg_type", max_chars=50, allow_empty=False)
+
+        if bg_type not in {"white", "light_gray", "black", "gradient", "warm_gradient"}:
+            raise HTTPException(status_code=400, detail=f"Unsupported bg_type: {bg_type}")
+
         image_bytes = await _read_limited_upload(
             image,
             max_bytes=MAX_IMAGE_BYTES,
@@ -367,8 +373,7 @@ async def enhance(
         )
         img = _load_validated_image(image_bytes, "image")
 
-        if bg_type not in {"white", "light_gray", "black", "gradient", "warm_gradient"}:
-            raise HTTPException(status_code=400, detail=f"Unsupported bg_type: {bg_type}")
+        m = _get_modules()
 
         if remove_bg:
             img = m["process_background"](img, bg_type=bg_type)
@@ -396,7 +401,7 @@ async def enhance(
         raise
     except Exception as e:
         logger.error(f"[/enhance] Error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=_internal_error_detail(e))
+        raise HTTPException(status_code=500, detail=_internal_error_detail(e)) from e
 
 
 @app.post("/batch")
@@ -412,9 +417,7 @@ async def batch_process(
     CSV format: product_name, description, category
     """
     try:
-        m = _get_modules()
-
-        # Parse CSV
+        # Parse and validate the CSV before the lazy model import (see /generate).
         content = await _read_limited_upload(
             file,
             max_bytes=MAX_CSV_BYTES,
@@ -436,6 +439,8 @@ async def batch_process(
                 status_code=400,
                 detail=f"CSV has {len(df)} rows, max allowed is {MAX_CSV_ROWS}.",
             )
+
+        m = _get_modules()
 
         style_preset = get_style_preset(style)
         images = []
@@ -491,7 +496,7 @@ async def batch_process(
         # Build ZIP
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-            for i, (img, qr, rd) in enumerate(zip(images, quality_results, results_data)):
+            for i, (img, rd) in enumerate(zip(images, results_data, strict=True)):
                 img_buf = io.BytesIO()
                 img.save(img_buf, format="PNG")
                 # Safe filename: replace special chars
@@ -501,7 +506,7 @@ async def batch_process(
 
             scores_json = json.dumps({
                 "results": [
-                    {**rd, **qr} for rd, qr in zip(results_data, quality_results)
+                    {**rd, **qr} for rd, qr in zip(results_data, quality_results, strict=True)
                 ],
                 "summary": summary,
             }, indent=2, default=str)
@@ -518,15 +523,17 @@ async def batch_process(
         raise
     except Exception as e:
         logger.error(f"[/batch] Error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=_internal_error_detail(e))
+        raise HTTPException(status_code=500, detail=_internal_error_detail(e)) from e
     finally:
-        # Always cleanup VRAM after batch, even on failure
-        try:
-            m = _get_modules()
-            m["unload_clip"]()
-        except Exception:
-            pass
-        cleanup_vram()
+        # Always cleanup VRAM after batch, even on failure. Only touch the model
+        # modules if they were actually loaded — a request rejected during CSV
+        # validation must not trigger the import it just avoided.
+        if _modules is not None:
+            try:
+                _modules["unload_clip"]()
+            except Exception:
+                logger.warning("[/batch] CLIP unload failed during cleanup", exc_info=True)
+            cleanup_vram()
 
 
 @app.post("/score")
@@ -540,7 +547,7 @@ async def score_image(
     Standalone Quality Scoring: Upload image → get all quality metrics.
     """
     try:
-        m = _get_modules()
+        # Validate before the lazy model import (see /generate).
         prompt = _clean_text(prompt, "prompt", allow_empty=False)
         image_bytes = await _read_limited_upload(
             image,
@@ -549,6 +556,8 @@ async def score_image(
             allowed_types=ALLOWED_IMAGE_TYPES,
         )
         img = _load_validated_image(image_bytes, "image")
+
+        m = _get_modules()
         scores = m["evaluate_image"](img, prompt)
 
         return JSONResponse({"quality": scores})
@@ -557,4 +566,4 @@ async def score_image(
         raise
     except Exception as e:
         logger.error(f"[/score] Error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=_internal_error_detail(e))
+        raise HTTPException(status_code=500, detail=_internal_error_detail(e)) from e

@@ -184,14 +184,29 @@ automatically regenerated (up to 3 attempts) before being marked as final failur
 > and generation randomness. Results above are representative ranges
 > from initial testing across diverse product descriptions.
 
-### Batch Processing Metrics
+### Batch Processing Characteristics
 
-| Metric | Value |
-|--------|-------|
-| Avg. generation time per image | ~15 sec (T4 GPU) |
-| Avg. quality evaluation time | ~2 sec |
-| Batch throughput (5 products) | ~90 sec |
-| Typical pass rate | 85–92% |
+Approximate wall-clock figures observed on a Colab T4 during development. These are
+informal timings taken while building the pipeline, **not** a controlled benchmark:
+
+| Metric | Approximate |
+|--------|-------------|
+| Generation time per image (30 steps, 512×512) | ~15 sec |
+| Quality evaluation per image (3 metrics) | ~2 sec |
+
+**Pass rate is intentionally not quoted.** It depends entirely on prompt
+complexity, product category, and the configured thresholds, so a single headline
+percentage would be misleading. To measure it for your own workload, run a batch
+and read `summary` from the emitted `quality_scores.json`:
+
+```bash
+curl -X POST http://localhost:8047/batch \
+  -F "file=@data/sample_batch.csv" \
+  -F "style=Studio White" \
+  -o batch_results.zip
+
+unzip -p batch_results.zip quality_scores.json | python -m json.tool
+```
 
 ---
 

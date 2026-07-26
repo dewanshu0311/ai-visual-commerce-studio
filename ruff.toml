@@ -1,0 +1,35 @@
+# Lint configuration — AI Visual Commerce Studio
+line-length = 120
+target-version = "py310"
+
+exclude = [".venv", "venv", "__pycache__", "build", "dist"]
+
+[lint]
+select = [
+    "E4", "E7", "E9",  # pycodestyle: real errors only
+    "F",               # pyflakes: undefined names, unused imports
+    "I",               # isort: import ordering
+    "B",               # flake8-bugbear: likely bugs
+    "UP",              # pyupgrade: modern syntax
+    "SIM",             # flake8-simplify
+    "RUF",             # ruff-specific rules
+]
+
+ignore = [
+    # FastAPI's dependency-injection idiom is `arg = Depends(...)` / `File(...)`,
+    # which bugbear flags as a function call in a default argument.
+    "B008",
+    # Broad `except Exception` is intentional at API boundaries: endpoints must
+    # convert any downstream model failure into a clean 500 rather than crash.
+    "BLE001",
+    # The docstrings deliberately use typographic en-dashes and × for readability.
+    "RUF002",
+    "RUF003",
+]
+
+[lint.per-file-ignores]
+# Tests intentionally poke at private helpers and use fixture-shadowing names.
+"tests/*" = ["S101"]
+
+[lint.isort]
+known-first-party = ["src", "main"]

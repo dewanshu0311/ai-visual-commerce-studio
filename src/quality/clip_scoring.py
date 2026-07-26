@@ -13,10 +13,11 @@ Model: openai/clip-vit-base-patch32 (~0.5GB VRAM)
 """
 
 import logging
+
 import torch
 import torch.nn.functional as F
 from PIL import Image
-from transformers import CLIPProcessor, CLIPModel
+from transformers import CLIPModel, CLIPProcessor
 
 logger = logging.getLogger(__name__)
 

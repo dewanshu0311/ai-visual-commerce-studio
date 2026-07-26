@@ -8,9 +8,9 @@ Loads a GGUF model for fast CPU inference.
 Auto-downloads from HuggingFace if the file is not found locally.
 """
 
-import os
-import logging
 import configparser
+import logging
+import os
 
 logger = logging.getLogger(__name__)
 

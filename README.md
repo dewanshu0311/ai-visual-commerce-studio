@@ -4,17 +4,57 @@
 
 ### Multi-Modal Product Asset Generator
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
-[![Stable Diffusion](https://img.shields.io/badge/SD-v1.5-purple.svg)](https://huggingface.co/runwayml/stable-diffusion-v1-5)
-[![Qwen 2.5](https://img.shields.io/badge/Qwen-2.5--0.5B-green.svg)](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
-[![CLIP](https://img.shields.io/badge/CLIP-ViT--B32-orange.svg)](https://huggingface.co/openai/clip-vit-base-patch32)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/dewanshu0311/ai-visual-commerce-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dewanshu0311/ai-visual-commerce-studio/actions/workflows/ci.yml)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.12-blue.svg?logo=python&logoColor=white)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+
+[![Stable Diffusion](https://img.shields.io/badge/Stable%20Diffusion-v1.5-8A2BE2.svg)](https://huggingface.co/runwayml/stable-diffusion-v1-5)
+[![Qwen 2.5](https://img.shields.io/badge/Qwen-2.5--0.5B--Instruct-00C853.svg)](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
+[![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F32-FF6D00.svg)](https://huggingface.co/openai/clip-vit-base-patch32)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Gradio](https://img.shields.io/badge/Gradio-4.x-F97316.svg)](https://gradio.app)
 
 **An end-to-end AI system that transforms raw product photos and text descriptions into professional e-commerce imagery with automated quality scoring, brand consistency enforcement, and batch processing.**
 
-[Features](#-features) · [Quick Start](#-quick-start) · [Architecture](#-system-architecture) · [Evaluation](#-evaluation) · [Tech Stack](#-tech-stack)
+<a href="https://colab.research.google.com/github/dewanshu0311/ai-visual-commerce-studio/blob/main/Run_on_Colab.ipynb">
+  <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="28">
+</a>
+
+[Showcase](#-sample-output) · [Features](#-features) · [Quick Start](#-quick-start) · [Architecture](#-system-architecture) · [Evaluation](#-evaluation) · [Tech Stack](#-tech-stack)
 
 </div>
+
+---
+
+## 🖼️ Sample Output
+
+Generated end-to-end by the **Qwen 2.5-0.5B → Stable Diffusion v1.5** pipeline on a free
+T4 GPU. Each caption is the *raw one-line product description* fed into the system —
+the LLM expanded it into a full photography prompt before generation.
+
+<table>
+  <tr>
+    <td width="25%"><img src="assets/showcase/01-red-wireless.jpg" alt="Red wireless headphones on a white background"><sub>red wireless headphones on a white background</sub></td>
+    <td width="25%"><img src="assets/showcase/11-vintage-camera.jpg" alt="Vintage camera on an old wooden table"><sub>vintage camera on an old wooden table</sub></td>
+    <td width="25%"><img src="assets/showcase/07-sunglasses-sandy.jpg" alt="Sunglasses resting on a sandy beach"><sub>sunglasses resting on a sandy beach</sub></td>
+    <td width="25%"><img src="assets/showcase/12-pair-gold.jpg" alt="Pair of gold earrings on velvet fabric"><sub>pair of gold earrings on velvet fabric</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/showcase/14-chocolate-cake.jpg" alt="Chocolate cake slice on a white plate"><sub>chocolate cake slice on a white plate</sub></td>
+    <td><img src="assets/showcase/15-acoustic-guitar.jpg" alt="Acoustic guitar leaning against a brick wall"><sub>acoustic guitar leaning against a brick wall</sub></td>
+    <td><img src="assets/showcase/03-stainless-steel.jpg" alt="Stainless steel water bottle in a forest setting"><sub>stainless steel water bottle in a forest setting</sub></td>
+    <td><img src="assets/showcase/09-scented-candle.jpg" alt="Scented candle glowing in a dark room"><sub>scented candle glowing in a dark room</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/showcase/05-black-smartwatch.jpg" alt="Black smartwatch displayed on a wrist"><sub>black smartwatch displayed on a wrist</sub></td>
+    <td><img src="assets/showcase/02-leather-wallet.jpg" alt="Leather wallet with gold stitching on a marble surface"><sub>leather wallet with gold stitching on marble</sub></td>
+    <td><img src="assets/showcase/10-potted-succulent.jpg" alt="Potted succulent plant on a windowsill"><sub>potted succulent plant on a windowsill</sub></td>
+    <td><img src="assets/showcase/04-white-running.jpg" alt="White running shoes on a wooden floor"><sub>white running shoes on a wooden floor</sub></td>
+  </tr>
+</table>
+
+<sub>Full 15-product set in <a href="assets/showcase/">assets/showcase/</a>. Source descriptions: <a href="data/product_descriptions.csv">data/product_descriptions.csv</a>.</sub>
 
 ---
 
@@ -77,7 +117,10 @@ Multi-metric automated quality evaluation:
 
 > **Best for**: Free T4 GPU access, no local setup required.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](#)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dewanshu0311/ai-visual-commerce-studio/blob/main/Run_on_Colab.ipynb)
+
+The notebook clones this repo, installs dependencies, starts the FastAPI backend, and
+launches the Gradio UI with a public share URL — no local setup required.
 
 ### Option 2: Local Setup
 
@@ -102,30 +145,56 @@ Then open **http://localhost:8048** in your browser.
 
 ## 🏗️ System Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    AI VISUAL COMMERCE STUDIO                        │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  ┌──────────────┐     ┌───────────────────┐    ┌─────────────────┐ │
-│  │    INPUT      │     │    PROCESSING     │    │     OUTPUT      │ │
-│  ├──────────────┤     ├───────────────────┤    ├─────────────────┤ │
-│  │ Text Prompt  │────▶│ Qwen LLM          │───▶│ Product Images  │ │
-│  │ Raw Photo    │────▶│ Stable Diffusion   │───▶│ Quality Scores  │ │
-│  │ Batch CSV    │────▶│ U2-Net (BG Remove) │───▶│ ZIP Exports     │ │
-│  └──────────────┘     └───────────────────┘    └─────────────────┘ │
-│                              │                                      │
-│                    ┌─────────┴──────────┐                          │
-│                    │  QUALITY PIPELINE  │                          │
-│                    ├────────────────────┤                          │
-│                    │ CLIP Relevance     │                          │
-│                    │ Laplacian Sharpness│                          │
-│                    │ Aesthetic Composite│                          │
-│                    │ Pass/Fail Filter   │                          │
-│                    └────────────────────┘                          │
-│                                                                     │
-│           GRADIO UI (4 Tabs) ←──── FastAPI Backend                 │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph Client["🖥️ Gradio UI — 4 Tabs"]
+        T1["Text-to-Product"]
+        T2["Photo Enhancement"]
+        T3["Batch Studio"]
+        T4["Quality Dashboard"]
+    end
+
+    subgraph API["⚡ FastAPI Backend"]
+        direction TB
+        GUARD["Auth · Rate Limit · Bounded Concurrency"]
+        VAL["Input Validation<br/>runs before model load"]
+        GUARD --> VAL
+    end
+
+    subgraph Models["🧠 Model Layer — lazy loaded"]
+        QWEN["Qwen 2.5-0.5B<br/>prompt engineering"]
+        SD["Stable Diffusion v1.5<br/>txt2img · img2img"]
+        U2["U2-Net<br/>background removal"]
+    end
+
+    subgraph QA["📊 Quality Pipeline"]
+        direction TB
+        CLIP["CLIP relevance"]
+        SHARP["Laplacian sharpness"]
+        AES["Aesthetic composite"]
+        GATE{"All thresholds<br/>passed?"}
+        CLIP --> GATE
+        SHARP --> GATE
+        AES --> GATE
+    end
+
+    OUT["📦 Images · Quality Scores · ZIP Export"]
+
+    Client --> API
+    VAL --> QWEN --> SD
+    VAL --> U2 --> SD
+    SD --> QA
+    GATE -->|pass| OUT
+    GATE -->|fail| RETRY["Retry — up to 3x<br/>best candidate wins"]
+    RETRY --> SD
+
+    style Client fill:#1e3a5f,stroke:#4a90d9,color:#fff
+    style API fill:#1a4d3e,stroke:#2ea884,color:#fff
+    style Models fill:#4a2545,stroke:#a855f7,color:#fff
+    style QA fill:#5c3a1e,stroke:#f97316,color:#fff
+    style OUT fill:#1e3a5f,stroke:#4a90d9,color:#fff
+    style GATE fill:#3d3d1e,stroke:#eab308,color:#fff
+    style RETRY fill:#5c1e1e,stroke:#ef4444,color:#fff
 ```
 
 ### API Endpoints
@@ -147,49 +216,84 @@ Then open **http://localhost:8048** in your browser.
 
 ```
 ai-visual-commerce-studio/
-├── main.py                          # FastAPI backend (4 endpoints)
+├── main.py                          # FastAPI backend (8 routes)
 ├── config.ini                       # Model settings, thresholds, styles
-├── requirements.txt                 # All dependencies
+├── requirements.txt                 # Runtime dependencies
+├── requirements-dev.txt             # Test-only dependencies (no torch)
+├── pytest.ini / ruff.toml           # Test + lint configuration
 ├── setup.py                         # Package setup
+├── Run_on_Colab.ipynb               # One-click Colab runner
 │
 ├── src/
 │   ├── __init__.py
 │   ├── gradio_ui.py                 # 4-tab Gradio interface
 │   │
 │   ├── llm/
-│   │   ├── __init__.py
 │   │   ├── prompt_engineering.py    # Style-aware Qwen prompt engineering
-│   │   └── llm.py                   # GGUF backend (legacy)
+│   │   └── llm.py                   # Alternate GGUF backend (config: backend = llama)
 │   │
 │   ├── image_gen/
-│   │   ├── __init__.py
-│   │   ├── generate.py              # SD v1.5 with xFormers + CPU offload
+│   │   ├── generate.py              # SD v1.5 txt2img + img2img, xFormers + CPU offload
 │   │   └── styles.py                # 5 photography style presets
 │   │
-│   ├── image_edit/
-│   │   ├── __init__.py
-│   │   └── edit.py                  # Img2Img editing (legacy)
-│   │
 │   ├── preprocessing/
-│   │   ├── __init__.py
 │   │   └── background_removal.py    # U2-Net BG removal + compositing
 │   │
 │   ├── quality/
-│   │   ├── __init__.py
 │   │   ├── clip_scoring.py          # CLIP text-image relevance
 │   │   ├── sharpness.py             # Laplacian variance (center crop)
 │   │   ├── aesthetic.py             # PIL composite visual quality
-│   │   └── orchestrator.py          # Multi-metric pipeline + batch eval
+│   │   └── orchestrator.py          # Multi-metric pipeline + retry logic
 │   │
 │   └── utils/
-│       ├── __init__.py
-│       └── vram.py                  # GPU memory management utilities
+│       ├── vram.py                  # GPU memory management utilities
+│       └── smoke_test.py            # Live-backend route check
+│
+├── tests/                           # CPU-only pytest suite (55 tests)
+│   ├── conftest.py                  # Synthetic image fixtures
+│   ├── test_api_hardening.py        # Validation, auth, rate limiting, concurrency
+│   ├── test_quality_metrics.py      # Sharpness + aesthetic scoring
+│   └── test_styles.py               # Style/category registry
+│
+├── assets/showcase/                 # Generated sample imagery for the README
 │
 ├── data/
+│   ├── product_descriptions.csv     # 15 source descriptions behind the showcase
 │   └── sample_batch.csv             # Sample CSV for batch demo
 │
+├── .github/workflows/ci.yml         # Tests on Python 3.10/3.11/3.12 + ruff lint
 ├── EVALUATION.md                    # Metrics documentation + caveats
 └── LICENSE                          # MIT License
+```
+
+---
+
+## 🧪 Testing
+
+The suite deliberately excludes `torch` and `diffusers`, so it runs on CPU-only CI in
+seconds rather than pulling multi-gigabyte model stacks. It covers the logic that can be
+verified without weights — request validation, API-key auth, rate limiting, the bounded
+concurrency guard, error-message redaction, and the two non-CLIP quality metrics.
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+```
+tests/test_api_hardening.py ......................  [ 40%]
+tests/test_quality_metrics.py .................     [ 71%]
+tests/test_styles.py ..............                 [100%]
+55 passed
+```
+
+CI runs the same suite across Python 3.10, 3.11 and 3.12 plus a `ruff` lint pass on
+every push and pull request.
+
+To exercise the model-dependent paths, start the backend and run the live smoke test:
+
+```bash
+python -m src.utils.smoke_test
 ```
 
 ---
@@ -295,13 +399,7 @@ HEAVY_ENDPOINT_MAX_CONCURRENCY=1
 DEBUG_EXCEPTIONS=false
 ```
 
-### Smoke test
-
-After starting the backend, you can verify core routes with:
-
-```bash
-python -m src.utils.smoke_test
-```
+See [Testing](#-testing) for the automated suite and the live smoke test.
 
 ---
 

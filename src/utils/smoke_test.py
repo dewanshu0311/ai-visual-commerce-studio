@@ -17,9 +17,7 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 from urllib import error, request
-
 
 BASE_URL = os.getenv("AIVCS_BASE_URL", "http://127.0.0.1:8047").rstrip("/")
 API_KEY = os.getenv("AIVCS_API_KEY", "").strip()

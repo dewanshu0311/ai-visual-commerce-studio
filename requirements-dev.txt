@@ -1,0 +1,17 @@
+# ============================================================
+# Test-only dependencies
+# ============================================================
+# Deliberately excludes torch / diffusers / transformers: the test suite
+# covers pure-Python logic (validation, auth, rate limiting, quality metrics)
+# so CI runs on CPU in seconds instead of downloading multi-GB model stacks.
+
+pytest>=8.0.0
+httpx>=0.27.0            # required by fastapi.testclient.TestClient
+
+# Light runtime deps the tested modules import at module level
+fastapi>=0.115.0
+python-multipart>=0.0.7
+pandas>=2.0.0
+Pillow>=10.0.0
+numpy>=1.24.0
+opencv-python-headless>=4.9.0

@@ -12,9 +12,11 @@ Upgraded from masterclass base to support:
 Backends: Qwen 2.5-0.5B-Instruct (HuggingFace transformers) or GGUF (llama-cpp)
 """
 
-import os
-import logging
 import configparser
+import logging
+import os
+
+from src.image_gen.styles import get_category_hint, get_style_preset
 
 logger = logging.getLogger(__name__)
 
@@ -25,9 +27,6 @@ _config.read(os.path.join(_ROOT_DIR, "config.ini"))
 _backend = _config.get("LLM", "backend", fallback="qwen").strip().lower()
 
 logger.info(f"[PromptEng] Backend configured: {_backend}")
-
-# ── Import style system ──
-from src.image_gen.styles import get_style_preset, get_category_hint
 
 # ── Lazy-loaded Qwen singletons ──
 _qwen_model = None
@@ -82,7 +81,6 @@ def _engineer_raw(user_prompt, system_message, max_new_tokens=256, temperature=0
 
 def _qwen_generate(user_prompt, system_message, max_new_tokens=256, temperature=0.7):
     """Generate via Qwen (HuggingFace transformers)."""
-    import torch
 
     model, tokenizer = _load_qwen()
 

@@ -10,18 +10,17 @@ Gradio UI — AI Visual Commerce Studio
 Run with: python src/gradio_ui.py
 """
 
-import os
+import base64
+import configparser
 import io
 import json
-import tempfile
 import logging
-import configparser
+import os
+import tempfile
 
 import gradio as gr
 import requests
 from PIL import Image
-import base64
-import pandas as pd
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
 logger = logging.getLogger(__name__)
@@ -92,7 +91,7 @@ def text_to_product(prompt, style, category):
     except requests.exceptions.ConnectionError:
         return None, "❌ Cannot connect to backend. Start it with: python -m uvicorn main:app --port 8047", ""
     except Exception as e:
-        return None, f"❌ Error: {str(e)}", ""
+        return None, f"❌ Error: {e!s}", ""
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -131,7 +130,7 @@ def enhance_photo(image, instruction, bg_type, remove_bg):
     except requests.exceptions.ConnectionError:
         return image, None, "❌ Cannot connect to backend.", ""
     except Exception as e:
-        return image, None, f"❌ Error: {str(e)}", ""
+        return image, None, f"❌ Error: {e!s}", ""
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -155,9 +154,8 @@ def process_batch(csv_file, style):
         resp.raise_for_status()
 
         # Save ZIP to temp file for download
-        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".zip", prefix="batch_results_")
-        tmp.write(resp.content)
-        tmp.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".zip", prefix="batch_results_") as tmp:
+            tmp.write(resp.content)
 
         # Try to extract summary from ZIP
         import zipfile
@@ -184,7 +182,7 @@ def process_batch(csv_file, style):
     except requests.exceptions.ConnectionError:
         return None, "❌ Cannot connect to backend.", ""
     except Exception as e:
-        return None, f"❌ Error: {str(e)}", ""
+        return None, f"❌ Error: {e!s}", ""
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -216,7 +214,7 @@ def score_single_image(image, prompt):
     except requests.exceptions.ConnectionError:
         return "❌ Cannot connect to backend."
     except Exception as e:
-        return f"❌ Error: {str(e)}"
+        return f"❌ Error: {e!s}"
 
 
 # ═══════════════════════════════════════════════════════════════════

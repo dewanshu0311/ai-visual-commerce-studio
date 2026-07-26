@@ -14,14 +14,15 @@ Features upgraded from masterclass base:
   - img2img shares full optimization path (xFormers + CPU offload)
 """
 
-import os
-import logging
 import configparser
+import logging
+import os
+
 import torch
-from diffusers import StableDiffusionPipeline, StableDiffusionImg2ImgPipeline
+from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
 from PIL import Image
 
-from src.utils.vram import cleanup_vram, get_device, get_torch_dtype
+from src.utils.vram import get_device, get_torch_dtype
 
 logger = logging.getLogger(__name__)
 
@@ -108,8 +109,8 @@ def get_img2img_pipeline() -> StableDiffusionImg2ImgPipeline:
 def generate_image(
     prompt: str,
     negative_prompt: str = "",
-    num_inference_steps: int = None,
-    guidance_scale: float = None,
+    num_inference_steps: int | None = None,
+    guidance_scale: float | None = None,
     width: int = 512,
     height: int = 512,
 ) -> Image.Image:
@@ -151,7 +152,7 @@ def edit_image(
     prompt: str,
     negative_prompt: str = "",
     strength: float = 0.7,
-    guidance_scale: float = None,
+    guidance_scale: float | None = None,
 ) -> Image.Image:
     """
     Edit an image using img2img pipeline.

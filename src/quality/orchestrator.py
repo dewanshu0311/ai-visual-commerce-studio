@@ -11,14 +11,15 @@ Runs the full multi-metric quality evaluation on a generated image:
 Returns a structured dict that feeds the Quality Dashboard tab.
 """
 
-import os
-import logging
 import configparser
+import logging
+import os
+
 from PIL import Image
 
+from src.quality.aesthetic import compute_visual_quality_score
 from src.quality.clip_scoring import compute_clip_score
 from src.quality.sharpness import compute_sharpness
-from src.quality.aesthetic import compute_visual_quality_score
 
 logger = logging.getLogger(__name__)
 
@@ -161,7 +162,7 @@ def evaluate_batch(images: list, prompts: list) -> list:
         List of result dicts (same format as evaluate_image).
     """
     results = []
-    for i, (img, prompt) in enumerate(zip(images, prompts)):
+    for i, (img, prompt) in enumerate(zip(images, prompts, strict=True)):
         logger.info(f"[Quality] Evaluating image {i + 1}/{len(images)} ...")
         result = evaluate_image(img, prompt)
         results.append(result)
